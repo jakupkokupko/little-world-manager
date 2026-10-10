@@ -5,7 +5,7 @@ import baby2 from "@/assets/baby-2.png";
 export const babyImages = [baby1, baby2];
 
 export type GrowthPoint = { week: number; height: number; weight: number; words: number; sleep: number };
-export type Milestone = { id: string; title: string; category: string; date: string; note?: string };
+export type Milestone = { id: string; title: string; category: string; date: string; note?: string | undefined };
 
 export type Baby = {
   id: string;
@@ -15,7 +15,7 @@ export type Baby = {
   ageWeeks: number;
   growth: GrowthPoint[];
   milestones: Milestone[];
-  sleep: { bedtime: string; wake: string; naps: number; napLength: number; adaptive: boolean; whiteNoise: boolean; plan?: string };
+  sleep: { bedtime: string; wake: string; naps: number; napLength: number; adaptive: boolean; whiteNoise: boolean; plan?: string | undefined };
   character: { traits: Record<string, number>; emotions: Record<string, number>; temperament: string };
 };
 
