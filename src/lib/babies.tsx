@@ -6,8 +6,6 @@ export type Baby = {
   id: string;
   name: string;
   image: string;
-  model: number;
-  deviceId?: string;
   ageWeeks: number;
   growth: { week: number; height: number; weight: number; words: number }[];
   sleep: { bedtime: string; wake: string; naps: number; napLength: number; adaptive: boolean; whiteNoise: boolean };
@@ -17,23 +15,17 @@ export type Baby = {
 const images = [baby1, baby2];
 
 function makeBaby(i: number, name: string): Baby {
-  // Realistic infant curves (WHO-like medians) with small deterministic variation per baby
-  const seed = (n: number) => Math.sin(n * 12.9898 + i * 78.233) * 0.5;
-  const growth = Array.from({ length: 12 }, (_, w) => {
-    const week = w + 1;
-    return {
-      week,
-      height: +(49.9 + 4.3 * Math.sqrt(week) * 1.55 - 0.1 * week + seed(week) * 0.6 + (i % 2) * 0.8).toFixed(1),
-      weight: +(3.35 + 0.21 * week + seed(week + 3) * 0.12 - (i % 2) * 0.15).toFixed(2),
-      words: Math.max(0, Math.round(0.32 * Math.pow(Math.max(0, week - 2), 1.8) + seed(week + 7) * 1.5)),
-    };
-  });
+  const growth = Array.from({ length: 8 }, (_, w) => ({
+    week: w + 1,
+    height: 50 + w * 1.4 + (i % 2),
+    weight: 3.3 + w * 0.22,
+    words: Math.max(0, Math.round((w - 2) * 3.5)),
+  }));
   return {
     id: crypto.randomUUID?.() ?? String(Date.now() + i),
     name,
-    model: i % images.length,
     image: images[i % images.length]!,
-    ageWeeks: 12,
+    ageWeeks: 8,
     growth,
     sleep: { bedtime: "20:00", wake: "07:00", naps: 2, napLength: 60, adaptive: true, whiteNoise: false },
     character: {
@@ -44,26 +36,16 @@ function makeBaby(i: number, name: string): Baby {
   };
 }
 
-export const babyModels = images;
-
 const initial: Baby[] = [{ ...makeBaby(0, "Luma"), id: "luma" }, { ...makeBaby(1, "Pip"), id: "pip" }];
-
-export type NewBaby = {
-  name: string;
-  model: number;
-  temperament: string;
-  traits: Record<string, number>;
-  deviceId: string;
-};
 
 type Ctx = {
   babies: Baby[];
-  addBaby: (opts: NewBaby) => Baby;
+  addBaby: () => Baby;
   updateBaby: (id: string, fn: (b: Baby) => Baby) => void;
 };
 
 const BabyContext = createContext<Ctx | null>(null);
-const KEY = "ai-babies-v2";
+const KEY = "ai-babies-v1";
 
 export function BabyProvider({ children }: { children: ReactNode }) {
   const [babies, setBabies] = useState<Baby[]>(initial);
@@ -73,7 +55,7 @@ export function BabyProvider({ children }: { children: ReactNode }) {
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as Baby[];
-        setBabies(parsed.map((b) => ({ ...b, image: images[b.model ?? 0]! })));
+        setBabies(parsed.map((b, i) => ({ ...b, image: images[i % images.length]! })));
       } catch {}
     }
   }, []);
@@ -82,15 +64,11 @@ export function BabyProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(babies));
   }, [babies]);
 
-  const addBaby = (opts: NewBaby) => {
-    const base = makeBaby(babies.length + 2, opts.name);
-    const b: Baby = {
-      ...base,
-      deviceId: opts.deviceId,
-      model: opts.model,
-      image: images[opts.model]!,
-      character: { ...base.character, temperament: opts.temperament, traits: opts.traits },
-    };
+  const names = ["Nova", "Kiko", "Bean", "Orbit", "Mochi", "Sunny"];
+  const addBaby = () => {
+    const b = makeBaby(babies.length, names[babies.length % names.length]!);
+    b.ageWeeks = 1;
+    b.growth = b.growth.slice(0, 1);
     setBabies((prev) => [...prev, b]);
     return b;
   };
