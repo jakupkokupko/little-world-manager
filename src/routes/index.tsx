@@ -39,7 +39,7 @@ function Home() {
     setTimeout(() => goTo(babies.length), 50);
   };
 
-  const baby = babies[Math.min(index, babies.length - 1)];
+  const baby = babies[Math.min(index, babies.length - 1)]!;
 
   const actions = [
     { to: "/baby/$id/growth" as const, label: "Growth Statistics", desc: "Height, weight & milestones", icon: TrendingUp, tone: "bg-accent text-accent-foreground" },

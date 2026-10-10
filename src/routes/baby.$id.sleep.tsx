@@ -17,7 +17,7 @@ export const Route = createFileRoute("/baby/$id/sleep")({
 });
 
 function toMin(t: string) {
-  const [h, m] = t.split(":").map(Number);
+  const [h = 0, m = 0] = t.split(":").map(Number);
   return h * 60 + m;
 }
 
@@ -62,11 +62,11 @@ function Sleep() {
 
         <div>
           <div className="mb-2 flex justify-between text-sm"><span className="font-medium">Naps per day</span><span className="text-muted-foreground">{s.naps}</span></div>
-          <Slider min={0} max={4} step={1} value={[s.naps]} onValueChange={([v]) => set({ naps: v })} />
+          <Slider min={0} max={4} step={1} value={[s.naps]} onValueChange={([v]) => set({ naps: v ?? 0 })} />
         </div>
         <div>
           <div className="mb-2 flex justify-between text-sm"><span className="font-medium">Nap length</span><span className="text-muted-foreground">{s.napLength} min</span></div>
-          <Slider min={15} max={120} step={15} value={[s.napLength]} onValueChange={([v]) => set({ napLength: v })} />
+          <Slider min={15} max={120} step={15} value={[s.napLength]} onValueChange={([v]) => set({ napLength: v ?? 15 })} />
         </div>
 
         <div className="flex items-center justify-between">

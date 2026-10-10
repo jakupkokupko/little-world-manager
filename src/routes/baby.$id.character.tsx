@@ -63,7 +63,7 @@ function Character() {
                 <span className="font-medium">{k}</span>
                 <span className="text-muted-foreground">{v}%</span>
               </div>
-              <Slider min={0} max={100} step={5} value={[v]} onValueChange={([n]) => setGroup(group, k, n)} />
+              <Slider min={0} max={100} step={5} value={[v]} onValueChange={([n]) => setGroup(group, k, n ?? 0)} />
             </div>
           ))}
         </section>

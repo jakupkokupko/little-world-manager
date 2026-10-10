@@ -86,6 +86,6 @@ export function useBabies() {
 
 export function useBaby(id: string) {
   const { babies, updateBaby } = useBabies();
-  const baby = babies.find((b) => b.id === id) ?? babies[0];
+  const baby = (babies.find((b) => b.id === id) ?? babies[0])!;
   return { baby, update: (fn: (b: Baby) => Baby) => updateBaby(baby.id, fn) };
 }

@@ -29,7 +29,7 @@ function Growth() {
   const values = data.map((d) => d[metric]);
   const max = Math.max(...values, 1);
   const min = Math.min(...values);
-  const latest = data[data.length - 1];
+  const latest = data[data.length - 1]!;
 
   const milestones = [
     { label: "Recognizes voices", done: baby.ageWeeks >= 2 },
