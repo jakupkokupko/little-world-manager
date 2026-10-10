@@ -25,7 +25,7 @@ function Character() {
   const setGroup = (group: "traits" | "emotions", key: string, v: number) =>
     update((b) => ({ ...b, character: { ...b.character, [group]: { ...b.character[group], [key]: v } } }));
 
-  const mood = c.emotions.Joy > 65 ? "Cheerful" : c.emotions.Sensitivity > 60 ? "Tender" : "Content";
+  const mood = (c.emotions["Joy"] ?? 0) > 65 ? "Cheerful" : (c.emotions["Sensitivity"] ?? 0) > 60 ? "Tender" : "Content";
 
   return (
     <Shell>
