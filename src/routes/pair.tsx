@@ -18,8 +18,8 @@ export const Route = createFileRoute("/pair")({
 });
 
 const found = [
-  { id: "NB-2C88", label: "Nurture Baby", signal: 3 },
-  { id: "NB-71E4", label: "Nurture Baby Mini", signal: 2 },
+  { id: "BG1-2C88", label: "Baiby Gen 1", signal: 3 },
+  { id: "BPR-71E4", label: "Baiby Pro", signal: 2 },
 ];
 const temperaments = ["Calm", "Balanced", "Energetic", "Gentle"];
 
