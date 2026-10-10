@@ -31,9 +31,59 @@ function Sleep() {
   const total = night + s.naps * s.napLength;
   const cycles = Math.floor(night / 90);
 
+  const age = baby.ageWeeks;
+  const calm = baby.character.traits["Calmness"] ?? 50;
+  const energetic = baby.character.temperament === "Energetic" || (baby.character.traits["Playfulness"] ?? 50) > 70;
+  const naps = age < 8 ? 4 : age < 16 ? 3 : 2;
+  const napLen = age < 8 ? 45 : age < 16 ? 60 : 90;
+  const plans = [
+    {
+      id: "age",
+      name: `Week ${age} rhythm`,
+      why: `Matched to ${baby.name}'s developmental age`,
+      bedtime: age < 12 ? "20:00" : "19:30", wake: age < 12 ? "07:00" : "06:30", naps, napLength: napLen, whiteNoise: false,
+    },
+    {
+      id: "temper",
+      name: energetic ? "Wind-down boost" : calm < 40 ? "Soothing nights" : "Steady & calm",
+      why: energetic ? "Earlier bedtime and shorter naps for an energetic baby" : calm < 40 ? "White noise and longer naps for a sensitive baby" : "Consistent schedule for a balanced temperament",
+      bedtime: energetic ? "19:00" : "19:45", wake: energetic ? "06:30" : "07:00",
+      naps: energetic ? Math.max(2, naps - 1) : naps, napLength: energetic ? napLen - 15 : napLen + (calm < 40 ? 15 : 0), whiteNoise: calm < 40 || !energetic,
+    },
+    {
+      id: "family",
+      name: "Family-friendly",
+      why: "Later evenings that fit around family time",
+      bedtime: "21:00", wake: "08:00", naps: Math.max(2, naps - 1), napLength: napLen + 15, whiteNoise: false,
+    },
+  ];
+
   return (
     <Shell night>
       <ScreenHeader light title="Adaptive Sleep" subtitle={baby.name} />
+
+      <section className="mb-5">
+        <h2 className="mb-3 px-5 text-lg font-semibold text-night-foreground">Suggested for {baby.name}</h2>
+        <div className="flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+          {plans.map((p) => {
+            const active = s.plan === p.id;
+            return (
+              <div key={p.id} className={`w-64 shrink-0 snap-start rounded-3xl p-4 ${active ? "bg-primary text-primary-foreground" : "bg-night-foreground/10 text-night-foreground"}`}>
+                <p className="font-display text-lg font-semibold">{p.name}</p>
+                <p className="mt-1 text-xs opacity-75">{p.why}</p>
+                <p className="mt-3 text-sm">{p.bedtime} – {p.wake}</p>
+                <p className="text-sm opacity-80">{p.naps} naps × {p.napLength} min{p.whiteNoise ? " · white noise" : ""}</p>
+                <button
+                  onClick={() => set({ plan: p.id, bedtime: p.bedtime, wake: p.wake, naps: p.naps, napLength: p.napLength, whiteNoise: p.whiteNoise })}
+                  className={`mt-3 w-full rounded-full py-2 text-sm font-semibold ${active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
+                >
+                  {active ? "Active plan" : "Apply plan"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="mx-5 rounded-3xl bg-night-foreground/10 p-6 text-center text-night-foreground">
         <p className="text-sm opacity-70">Total daily sleep</p>

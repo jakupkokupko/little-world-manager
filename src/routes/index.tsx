@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Plus, TrendingUp, Moon, Heart, ChevronRight } from "lucide-react";
-import { useBabies } from "@/lib/babies";
+import { useBabies, babyImage } from "@/lib/babies";
 import { Shell } from "@/components/ScreenHeader";
 
 export const Route = createFileRoute("/")({
@@ -68,7 +68,7 @@ function Home() {
           <div key={b.id} className="relative w-full shrink-0 snap-center px-5">
             <div className="relative grid h-80 place-items-center">
               <div className="absolute inset-0 bg-glow" />
-              <img src={b.image} alt={b.name} width={1024} height={1024} className="relative h-72 w-72 object-contain animate-float" />
+              <img src={babyImage(b)} alt={b.name} width={1024} height={1024} className="relative h-72 w-72 object-contain animate-float" />
             </div>
           </div>
         ))}
