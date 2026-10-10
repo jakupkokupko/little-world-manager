@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Plus, TrendingUp, Moon, Heart, ChevronRight } from "lucide-react";
-import { useBabies } from "@/lib/babies";
+import { useBabies, babyImage } from "@/lib/babies";
 import { Shell } from "@/components/ScreenHeader";
 
 export const Route = createFileRoute("/")({
@@ -34,10 +34,6 @@ function Home() {
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleAdd = () => {
-    addBaby();
-    setTimeout(() => goTo(babies.length), 50);
-  };
 
   const baby = babies[Math.min(index, babies.length - 1)]!;
 
@@ -54,13 +50,13 @@ function Home() {
           <p className="text-sm text-muted-foreground">Good morning</p>
           <h1 className="text-3xl font-semibold">Your babies</h1>
         </div>
-        <button
-          onClick={handleAdd}
-          aria-label="Add new baby"
+        <Link
+          to="/pair"
+          aria-label="Pair a new baby"
           className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft transition-transform active:scale-95"
         >
           <Plus className="h-6 w-6" />
-        </button>
+        </Link>
       </header>
 
       <div ref={scroller} className="mt-2 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
@@ -68,7 +64,7 @@ function Home() {
           <div key={b.id} className="relative w-full shrink-0 snap-center px-5">
             <div className="relative grid h-80 place-items-center">
               <div className="absolute inset-0 bg-glow" />
-              <img src={b.image} alt={b.name} width={1024} height={1024} className="relative h-72 w-72 object-contain animate-float" />
+              <img src={babyImage(b)} alt={b.name} width={1024} height={1024} className="relative h-72 w-72 object-contain animate-float" />
             </div>
           </div>
         ))}

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useBaby } from "@/lib/babies";
+import { useBaby, babyImage } from "@/lib/babies";
 import { ScreenHeader, Shell } from "@/components/ScreenHeader";
 import { Slider } from "@/components/ui/slider";
 
@@ -32,7 +32,7 @@ function Character() {
       <ScreenHeader title="Character & Emotions" subtitle={baby.name} />
 
       <section className="mx-5 flex items-center gap-4 rounded-3xl bg-mint p-4 text-mint-foreground">
-        <img src={baby.image} alt={baby.name} width={1024} height={1024} className="h-20 w-20 object-contain" />
+        <img src={babyImage(baby)} alt={baby.name} width={1024} height={1024} className="h-20 w-20 object-contain" />
         <div>
           <p className="text-sm opacity-70">Current mood</p>
           <p className="font-display text-2xl font-semibold">{mood}</p>
