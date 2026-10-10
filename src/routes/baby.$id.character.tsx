@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useBaby, babyImage } from "@/lib/babies";
+import { computeMoods } from "@/lib/mood";
 import { ScreenHeader, Shell } from "@/components/ScreenHeader";
 import { Slider } from "@/components/ui/slider";
 
@@ -25,17 +26,42 @@ function Character() {
   const setGroup = (group: "traits" | "emotions", key: string, v: number) =>
     update((b) => ({ ...b, character: { ...b.character, [group]: { ...b.character[group], [key]: v } } }));
 
-  const mood = (c.emotions["Joy"] ?? 0) > 65 ? "Cheerful" : (c.emotions["Sensitivity"] ?? 0) > 60 ? "Tender" : "Content";
+  const { moods, energy, sleep } = computeMoods(baby);
+  const top = moods[0]!;
+  const others = moods.slice(1, 4);
+  const sleepLabel = sleep.ratio < 0.8 ? "Under-slept" : sleep.ratio > 1.15 ? "Oversleeping" : "Well rested";
 
   return (
     <Shell>
       <ScreenHeader title="Character & Emotions" subtitle={baby.name} />
 
-      <section className="mx-5 flex items-center gap-4 rounded-3xl bg-mint p-4 text-mint-foreground">
-        <img src={babyImage(baby)} alt={baby.name} width={1024} height={1024} className="h-20 w-20 object-contain" />
-        <div>
-          <p className="text-sm opacity-70">Current mood</p>
-          <p className="font-display text-2xl font-semibold">{mood}</p>
+      <section className="mx-5 rounded-3xl bg-mint p-4 text-mint-foreground">
+        <div className="flex items-center gap-4">
+          <img src={babyImage(baby)} alt={baby.name} width={1024} height={1024} className="h-20 w-20 object-contain" />
+          <div className="flex-1">
+            <p className="text-sm opacity-70">Current mood</p>
+            <p className="font-display text-2xl font-semibold">{top.emoji} {top.name}</p>
+            <p className="text-xs opacity-80">{top.description}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {others.map((m) => (
+            <span key={m.name} className="rounded-full bg-background/60 px-2.5 py-1 text-xs font-medium">
+              {m.emoji} {m.name} · {m.score}%
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <div className="rounded-2xl bg-background/60 p-2.5">
+            <p className="opacity-70">Energy</p>
+            <div className="mt-1 h-1.5 rounded-full bg-background"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${energy}%` }} /></div>
+            <p className="mt-1 font-semibold">{energy}%</p>
+          </div>
+          <div className="rounded-2xl bg-background/60 p-2.5">
+            <p className="opacity-70">Sleep</p>
+            <p className="mt-1 font-semibold">{sleep.hours}h / {sleep.recommended}h</p>
+            <p className="opacity-80">{sleepLabel}</p>
+          </div>
         </div>
       </section>
 
