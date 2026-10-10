@@ -48,7 +48,7 @@ function Home() {
       <header className="flex items-center justify-between px-5 pt-6">
         <div>
           <p className="text-sm text-muted-foreground">Good morning</p>
-          <h1 className="text-3xl font-semibold">Your babies</h1>
+          <h1 className="text-3xl font-semibold">Your Baibies</h1>
         </div>
         <Link
           to="/pair"
