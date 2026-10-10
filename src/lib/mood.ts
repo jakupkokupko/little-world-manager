@@ -36,7 +36,7 @@ export function computeMoods(b: Baby): { moods: Mood[]; energy: number; sleep: R
   const over = Math.max(0, sleep.ratio - 1.1) * 100;
   const energy = Math.round(Math.max(0, Math.min(100, rested * 70 + g(t, "Playfulness") * 0.2 + g(t, "Curiosity") * 0.1 - over)));
 
-  const raw: Omit<Mood, "score">[] & { s: number }[] = [
+  const raw: Array<Omit<Mood, "score"> & { s: number }> = [
     { name: "Cheerful", emoji: "😊", description: "Smiling and bubbly, happy to see you.", s: g(e, "Joy") * 0.6 + g(t, "Sociability") * 0.3 + rested * 25 - tired * 30 },
     { name: "Playful", emoji: "🧸", description: "Wants games, peekaboo and wiggles.", s: g(t, "Playfulness") * 0.6 + g(e, "Joy") * 0.2 + energy * 0.3 - tired * 35 },
     { name: "Curious", emoji: "🔍", description: "Watching everything, reaching for new things.", s: g(t, "Curiosity") * 0.7 + energy * 0.25 - tired * 25 },
