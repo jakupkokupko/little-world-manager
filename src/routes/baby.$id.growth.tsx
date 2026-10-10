@@ -121,7 +121,7 @@ function Growth() {
             <Area dataKey={metric} type="monotone" stroke={`var(--color-${metric})`} strokeWidth={2.5} fill="url(#fillMetric)" dot={{ r: 2.5 }} />
           </AreaChart>
         </ChartContainer>
-        <button onClick={openEntry} className="mt-3 flex w-full items-center justify-center gap-1 rounded-full bg-accent py-2.5 text-sm font-medium text-accent-foreground">
+        <button onClick={() => openEntry()} className="mt-3 flex w-full items-center justify-center gap-1 rounded-full bg-accent py-2.5 text-sm font-medium text-accent-foreground">
           <Plus className="h-4 w-4" /> Enter measurement
         </button>
       </section>
