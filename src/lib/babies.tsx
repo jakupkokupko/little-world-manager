@@ -24,7 +24,7 @@ function makeBaby(i: number, name: string): Baby {
   return {
     id: crypto.randomUUID?.() ?? String(Date.now() + i),
     name,
-    image: images[i % images.length],
+    image: images[i % images.length]!,
     ageWeeks: 8,
     growth,
     sleep: { bedtime: "20:00", wake: "07:00", naps: 2, napLength: 60, adaptive: true, whiteNoise: false },
@@ -55,7 +55,7 @@ export function BabyProvider({ children }: { children: ReactNode }) {
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as Baby[];
-        setBabies(parsed.map((b, i) => ({ ...b, image: images[i % images.length] })));
+        setBabies(parsed.map((b, i) => ({ ...b, image: images[i % images.length]! })));
       } catch {}
     }
   }, []);
@@ -66,7 +66,7 @@ export function BabyProvider({ children }: { children: ReactNode }) {
 
   const names = ["Nova", "Kiko", "Bean", "Orbit", "Mochi", "Sunny"];
   const addBaby = () => {
-    const b = makeBaby(babies.length, names[babies.length % names.length]);
+    const b = makeBaby(babies.length, names[babies.length % names.length]!);
     b.ageWeeks = 1;
     b.growth = b.growth.slice(0, 1);
     setBabies((prev) => [...prev, b]);
