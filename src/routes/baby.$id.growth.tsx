@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Plus, Trash2, Award } from "lucide-react";
-import { useBaby, type Milestone } from "@/lib/babies";
+import { useBaby, type Milestone, type GrowthPoint } from "@/lib/babies";
 import { ScreenHeader, Shell } from "@/components/ScreenHeader";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -54,6 +54,26 @@ function Growth() {
     setTitle(""); setNote(""); setOpen(false);
   };
 
+  const [entryOpen, setEntryOpen] = useState(false);
+  const [entry, setEntry] = useState({ week: "", height: "", weight: "", words: "", sleep: "" });
+  const openEntry = (week?: number) => {
+    const existing = typeof week === "number" ? data.find((p) => p.week === week) : undefined;
+    const base = existing ?? { ...latest, week: latest.week + 1 };
+    setEntry({ week: String(base.week), height: String(base.height), weight: String(base.weight), words: String(base.words), sleep: String(base.sleep) });
+    setEntryOpen(true);
+  };
+  const saveEntry = () => {
+    const n = (s: string) => Math.max(0, Number(s) || 0);
+    const week = Math.max(1, Math.round(n(entry.week)));
+    const p: GrowthPoint = { week, height: n(entry.height), weight: n(entry.weight), words: Math.round(n(entry.words)), sleep: n(entry.sleep) };
+    update((b) => ({
+      ...b,
+      ageWeeks: Math.max(b.ageWeeks, week),
+      growth: [...b.growth.filter((x) => x.week !== week), p].sort((a, z) => a.week - z.week),
+    }));
+    setEntryOpen(false);
+  };
+
   return (
     <Shell>
       <ScreenHeader title="Growth Statistics" subtitle={`${baby.name} · week ${baby.ageWeeks}`} />
@@ -101,7 +121,43 @@ function Growth() {
             <Area dataKey={metric} type="monotone" stroke={`var(--color-${metric})`} strokeWidth={2.5} fill="url(#fillMetric)" dot={{ r: 2.5 }} />
           </AreaChart>
         </ChartContainer>
+        <button onClick={openEntry} className="mt-3 flex w-full items-center justify-center gap-1 rounded-full bg-accent py-2.5 text-sm font-medium text-accent-foreground">
+          <Plus className="h-4 w-4" /> Enter measurement
+        </button>
       </section>
+
+      <section className="mx-5 mt-5 rounded-3xl bg-card p-5 shadow-soft">
+        <h2 className="mb-3 text-lg font-semibold">Recent measurements</h2>
+        <ul className="space-y-2">
+          {[...data].reverse().slice(0, 5).map((p) => (
+            <li key={p.week} className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-2 text-sm">
+              <span className="w-10 font-semibold">W{p.week}</span>
+              <span className="flex-1 text-muted-foreground">{p.height}cm · {p.weight}kg · {p.words}w · {p.sleep}h</span>
+              <button aria-label="Edit" onClick={() => openEntry(p.week)} className="text-xs font-medium text-primary">Edit</button>
+              {data.length > 1 && (
+                <button aria-label="Delete measurement" onClick={() => update((b) => ({ ...b, growth: b.growth.filter((x) => x.week !== p.week) }))} className="text-muted-foreground">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Dialog open={entryOpen} onOpenChange={setEntryOpen}>
+        <DialogContent className="max-w-sm rounded-3xl">
+          <DialogHeader><DialogTitle>Enter measurement</DialogTitle></DialogHeader>
+          <div className="grid grid-cols-2 gap-3">
+            {([["week", "Week"], ["height", "Height (cm)"], ["weight", "Weight (kg)"], ["words", "Words"], ["sleep", "Sleep (h/day)"]] as const).map(([k, label]) => (
+              <label key={k} className="text-xs text-muted-foreground">
+                {label}
+                <input type="number" inputMode="decimal" step="any" min={0} value={entry[k]} onChange={(e) => setEntry((s) => ({ ...s, [k]: e.target.value }))} className="mt-1 w-full rounded-xl bg-muted px-3 py-2.5 text-base text-foreground outline-none focus:ring-2 focus:ring-ring" />
+              </label>
+            ))}
+          </div>
+          <button onClick={saveEntry} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground">Save measurement</button>
+        </DialogContent>
+      </Dialog>
 
       <section className="mx-5 mt-5 rounded-3xl bg-card p-5 shadow-soft">
         <div className="mb-3 flex items-center justify-between">
