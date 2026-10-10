@@ -1,8 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Plus, TrendingUp, Moon, Heart, ChevronRight } from "lucide-react";
+import { Plus, Trash2, TrendingUp, Moon, Heart, ChevronRight } from "lucide-react";
 import { useBabies, babyImage } from "@/lib/babies";
 import { Shell } from "@/components/ScreenHeader";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,7 +27,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { babies, addBaby } = useBabies();
+  const { babies, removeBaby } = useBabies();
   const [index, setIndex] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -34,8 +44,49 @@ function Home() {
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  if (babies.length === 0) {
+    return (
+      <Shell>
+        <header className="px-5 pt-6">
+          <p className="text-sm text-muted-foreground">Good morning</p>
+          <h1 className="text-3xl font-semibold">Your Baibies</h1>
+        </header>
+        <div className="mt-24 flex flex-col items-center gap-5 px-8 text-center">
+          <span className="grid h-20 w-20 place-items-center rounded-full bg-card shadow-soft">
+            <Plus className="h-8 w-8 text-primary" />
+          </span>
+          <div>
+            <h2 className="text-2xl font-semibold">No babies yet</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Pair a Baiby device to start caring for your first AI baby.
+            </p>
+          </div>
+          <Link
+            to="/pair"
+            className="mt-1 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft transition-transform active:scale-95"
+          >
+            <Plus className="h-5 w-5" />
+            Pair a device
+          </Link>
+        </div>
+      </Shell>
+    );
+  }
 
   const baby = babies[Math.min(index, babies.length - 1)]!;
+
+  const removeCurrent = () => {
+    const next = Math.max(0, Math.min(index, babies.length - 2));
+    removeBaby(baby.id);
+    setConfirmOpen(false);
+    setIndex(next);
+    setTimeout(() => {
+      const el = scroller.current;
+      if (el) el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+    }, 0);
+  };
 
   const actions = [
     { to: "/baby/$id/growth" as const, label: "Growth Statistics", desc: "Height, weight & milestones", icon: TrendingUp, tone: "bg-accent text-accent-foreground" },
@@ -50,13 +101,23 @@ function Home() {
           <p className="text-sm text-muted-foreground">Good morning</p>
           <h1 className="text-3xl font-semibold">Your Baibies</h1>
         </div>
-        <Link
-          to="/pair"
-          aria-label="Pair a new baby"
-          className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft transition-transform active:scale-95"
-        >
-          <Plus className="h-6 w-6" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setConfirmOpen(true)}
+            aria-label={`Remove ${baby.name}`}
+            className="grid h-12 w-12 place-items-center rounded-full bg-card text-muted-foreground shadow-soft transition-colors hover:text-destructive active:scale-95"
+          >
+            <Trash2 className="h-5 w-5" />
+          </button>
+          <Link
+            to="/pair"
+            aria-label="Pair a new baby"
+            className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft transition-transform active:scale-95"
+          >
+            <Plus className="h-6 w-6" />
+          </Link>
+        </div>
       </header>
 
       <div ref={scroller} className="mt-2 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
@@ -105,6 +166,27 @@ function Home() {
           </Link>
         ))}
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent className="max-w-sm rounded-3xl bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-center">Remove {baby.name}?</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              Their growth stats, milestones and personality settings will be deleted from this
+              device. You can pair the device again later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="sm:justify-center sm:space-x-3">
+            <AlertDialogCancel className="mt-0 rounded-full">Keep</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={removeCurrent}
+              className="mt-0 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Shell>
   );
 }
