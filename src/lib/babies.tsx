@@ -89,6 +89,7 @@ type Ctx = {
   babies: Baby[];
   addBaby: (input: NewBabyInput) => Baby;
   updateBaby: (id: string, fn: (b: Baby) => Baby) => void;
+  removeBaby: (id: string) => void;
 };
 
 const BabyContext = createContext<Ctx | null>(null);
@@ -119,8 +120,9 @@ export function BabyProvider({ children }: { children: ReactNode }) {
   };
   const updateBaby = (id: string, fn: (b: Baby) => Baby) =>
     setBabies((prev) => prev.map((b) => (b.id === id ? fn(b) : b)));
+  const removeBaby = (id: string) => setBabies((prev) => prev.filter((b) => b.id !== id));
 
-  return <BabyContext.Provider value={{ babies, addBaby, updateBaby }}>{children}</BabyContext.Provider>;
+  return <BabyContext.Provider value={{ babies, addBaby, updateBaby, removeBaby }}>{children}</BabyContext.Provider>;
 }
 
 export function useBabies() {
