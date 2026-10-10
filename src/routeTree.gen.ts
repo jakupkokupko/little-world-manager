@@ -10,33 +10,69 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BabyIdCharacterRouteImport } from './routes/baby.$id.character'
+import { Route as BabyIdGrowthRouteImport } from './routes/baby.$id.growth'
+import { Route as BabyIdSleepRouteImport } from './routes/baby.$id.sleep'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BabyIdCharacterRoute = BabyIdCharacterRouteImport.update({
+  id: '/baby/$id/character',
+  path: '/baby/$id/character',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BabyIdGrowthRoute = BabyIdGrowthRouteImport.update({
+  id: '/baby/$id/growth',
+  path: '/baby/$id/growth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BabyIdSleepRoute = BabyIdSleepRouteImport.update({
+  id: '/baby/$id/sleep',
+  path: '/baby/$id/sleep',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/baby/$id/character': typeof BabyIdCharacterRoute
+  '/baby/$id/growth': typeof BabyIdGrowthRoute
+  '/baby/$id/sleep': typeof BabyIdSleepRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/baby/$id/character': typeof BabyIdCharacterRoute
+  '/baby/$id/growth': typeof BabyIdGrowthRoute
+  '/baby/$id/sleep': typeof BabyIdSleepRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/baby/$id/character': typeof BabyIdCharacterRoute
+  '/baby/$id/growth': typeof BabyIdGrowthRoute
+  '/baby/$id/sleep': typeof BabyIdSleepRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/baby/$id/character' | '/baby/$id/growth' | '/baby/$id/sleep'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/baby/$id/character' | '/baby/$id/growth' | '/baby/$id/sleep'
+  id:
+    | '__root__'
+    | '/'
+    | '/baby/$id/character'
+    | '/baby/$id/growth'
+    | '/baby/$id/sleep'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BabyIdCharacterRoute: typeof BabyIdCharacterRoute
+  BabyIdGrowthRoute: typeof BabyIdGrowthRoute
+  BabyIdSleepRoute: typeof BabyIdSleepRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +84,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/baby/$id/character': {
+      id: '/baby/$id/character'
+      path: '/baby/$id/character'
+      fullPath: '/baby/$id/character'
+      preLoaderRoute: typeof BabyIdCharacterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/baby/$id/growth': {
+      id: '/baby/$id/growth'
+      path: '/baby/$id/growth'
+      fullPath: '/baby/$id/growth'
+      preLoaderRoute: typeof BabyIdGrowthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/baby/$id/sleep': {
+      id: '/baby/$id/sleep'
+      path: '/baby/$id/sleep'
+      fullPath: '/baby/$id/sleep'
+      preLoaderRoute: typeof BabyIdSleepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BabyIdCharacterRoute: BabyIdCharacterRoute,
+  BabyIdGrowthRoute: BabyIdGrowthRoute,
+  BabyIdSleepRoute: BabyIdSleepRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

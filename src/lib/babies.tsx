@@ -36,7 +36,7 @@ function makeBaby(i: number, name: string): Baby {
   };
 }
 
-const initial: Baby[] = [makeBaby(0, "Luma"), makeBaby(1, "Pip")];
+const initial: Baby[] = [{ ...makeBaby(0, "Luma"), id: "luma" }, { ...makeBaby(1, "Pip"), id: "pip" }];
 
 type Ctx = {
   babies: Baby[];
