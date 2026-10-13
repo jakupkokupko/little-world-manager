@@ -32,7 +32,6 @@ function Sleep() {
   const set = (patch: Partial<typeof s>) => update((b) => ({ ...b, sleep: { ...b.sleep, ...patch } }));
 
   const night = nightMinutes(s.bedtime, s.wake);
-  const cycles = Math.floor(night / 90);
 
   const age = baby.ageWeeks;
   const calm = baby.character.traits["Calmness"] ?? 50;
@@ -85,10 +84,11 @@ function Sleep() {
                 <p className="mt-3 text-sm">{p.bedtime} – {p.wake}</p>
                 <p className="text-sm opacity-80">{Math.floor(mins / 60)}h {mins % 60}m overnight{p.whiteNoise ? " · white noise" : ""}</p>
                 <button
+                  disabled={s.adaptive}
                   onClick={() => set({ plan: p.id, bedtime: p.bedtime, wake: p.wake, whiteNoise: p.whiteNoise })}
-                  className={`mt-3 w-full rounded-full py-2 text-sm font-semibold ${active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
+                  className={`mt-3 w-full rounded-full py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
                 >
-                  {active ? "Active plan" : "Apply plan"}
+                  {s.adaptive ? "Off in adaptive mode" : active ? "Active plan" : "Apply plan"}
                 </button>
               </div>
             );
@@ -99,35 +99,30 @@ function Sleep() {
       <section className="mx-5 rounded-3xl bg-night-foreground/10 p-6 text-center text-night-foreground">
         <p className="text-sm opacity-70">Total daily sleep</p>
         <p className="font-display text-5xl font-semibold">
-          {Math.floor(night / 60)}h {night % 60}m
+          {s.adaptive ? "Adaptive" : `${Math.floor(night / 60)}h ${night % 60}m`}
         </p>
-        <p className="mt-1 text-sm opacity-70">{cycles} night cycles · 90 min each</p>
-        <div className="mt-4 flex gap-1">
-          {Array.from({ length: cycles }).map((_, i) => (
-            <div key={i} className="h-2 flex-1 rounded-full bg-primary" style={{ opacity: 0.5 + (i % 2) * 0.5 }} />
-          ))}
-        </div>
+        {s.adaptive && <p className="mt-1 text-sm opacity-70">Adjusts automatically to {baby.name}'s activity</p>}
       </section>
 
       <section className="mx-5 mt-5 space-y-5 rounded-3xl bg-card p-5">
-        <div className="grid grid-cols-2 gap-3">
+        <div className={`grid grid-cols-2 gap-3 ${s.adaptive ? "opacity-50" : ""}`}>
           <label className="rounded-2xl bg-muted p-3">
             <span className="text-xs text-muted-foreground">Bedtime</span>
-            <input type="time" value={s.bedtime} onChange={(e) => set({ bedtime: e.target.value })} className="block w-full bg-transparent font-display text-xl font-semibold outline-none" />
+            <input type="time" disabled={s.adaptive} value={s.bedtime} onChange={(e) => set({ bedtime: e.target.value, plan: undefined })} className="block w-full bg-transparent font-display text-xl font-semibold outline-none disabled:cursor-not-allowed" />
           </label>
           <label className="rounded-2xl bg-muted p-3">
             <span className="text-xs text-muted-foreground">Wake up</span>
-            <input type="time" value={s.wake} onChange={(e) => set({ wake: e.target.value })} className="block w-full bg-transparent font-display text-xl font-semibold outline-none" />
+            <input type="time" disabled={s.adaptive} value={s.wake} onChange={(e) => set({ wake: e.target.value, plan: undefined })} className="block w-full bg-transparent font-display text-xl font-semibold outline-none disabled:cursor-not-allowed" />
           </label>
         </div>
 
         <div className="flex items-center justify-between">
-          <div><p className="font-medium">Adaptive mode</p><p className="text-sm text-muted-foreground">Adjusts cycles to baby's activity</p></div>
-          <Switch checked={s.adaptive} onCheckedChange={(v) => set({ adaptive: v })} />
+          <div><p className="font-medium">Adaptive mode</p><p className="text-sm text-muted-foreground">Adjusts sleep to baby's activity</p></div>
+          <Switch checked={s.adaptive} onCheckedChange={(v) => set({ adaptive: v, plan: undefined })} />
         </div>
         <div className="flex items-center justify-between">
           <div><p className="font-medium">White noise</p><p className="text-sm text-muted-foreground">Soothing sounds while sleeping</p></div>
-          <Switch checked={s.whiteNoise} onCheckedChange={(v) => set({ whiteNoise: v })} />
+          <Switch checked={s.whiteNoise} onCheckedChange={(v) => set({ whiteNoise: v, plan: undefined })} />
         </div>
       </section>
     </Shell>
