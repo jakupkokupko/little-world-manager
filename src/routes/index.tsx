@@ -26,6 +26,8 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const SELECTED_KEY = "ai-baby-selected";
+
 function Home() {
   const { babies, removeBaby } = useBabies();
   const [index, setIndex] = useState(0);
@@ -43,6 +45,24 @@ function Home() {
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Restore the last selected baby when returning to this screen.
+  useEffect(() => {
+    const saved = localStorage.getItem(SELECTED_KEY);
+    if (!saved) return;
+    const i = babies.findIndex((b) => b.id === saved);
+    if (i > 0) {
+      setIndex(i);
+      const el = scroller.current;
+      if (el) el.scrollTo({ left: i * el.clientWidth });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [babies]);
+
+  useEffect(() => {
+    const current = babies[index];
+    if (current) localStorage.setItem(SELECTED_KEY, current.id);
+  }, [index, babies]);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
 
