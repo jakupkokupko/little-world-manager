@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronRight, MoonStar } from "lucide-react";
 import { useBaby } from "@/lib/babies";
 import { ScreenHeader, Shell } from "@/components/ScreenHeader";
 import { Switch } from "@/components/ui/switch";
@@ -43,7 +44,6 @@ function Sleep() {
       why: `Matched to ${baby.name}'s developmental age`,
       bedtime: age < 12 ? "20:00" : "19:30",
       wake: age < 12 ? "07:00" : "06:30",
-      whiteNoise: false,
     },
     {
       id: "temper",
@@ -51,11 +51,10 @@ function Sleep() {
       why: energetic
         ? "Earlier bedtime and a longer night for an energetic baby"
         : calm < 40
-          ? "White noise and extra night sleep for a sensitive baby"
+          ? "Extra night sleep and a slower wind-down for a sensitive baby"
           : "Consistent schedule for a balanced temperament",
       bedtime: energetic ? "19:00" : "19:45",
       wake: energetic ? "06:30" : "07:00",
-      whiteNoise: calm < 40 || !energetic,
     },
     {
       id: "family",
@@ -63,7 +62,6 @@ function Sleep() {
       why: "Later evenings that fit around family time",
       bedtime: "21:00",
       wake: "08:00",
-      whiteNoise: false,
     },
   ];
 
@@ -82,10 +80,10 @@ function Sleep() {
                 <p className="font-display text-lg font-semibold">{p.name}</p>
                 <p className="mt-1 text-xs opacity-75">{p.why}</p>
                 <p className="mt-3 text-sm">{p.bedtime} – {p.wake}</p>
-                <p className="text-sm opacity-80">{Math.floor(mins / 60)}h {mins % 60}m overnight{p.whiteNoise ? " · white noise" : ""}</p>
+                <p className="text-sm opacity-80">{Math.floor(mins / 60)}h {mins % 60}m overnight</p>
                 <button
                   disabled={s.adaptive}
-                  onClick={() => set({ plan: p.id, bedtime: p.bedtime, wake: p.wake, whiteNoise: p.whiteNoise })}
+                  onClick={() => set({ plan: p.id, bedtime: p.bedtime, wake: p.wake })}
                   className={`mt-3 w-full rounded-full py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
                 >
                   {s.adaptive ? "Off in adaptive mode" : active ? "Active plan" : "Apply plan"}
@@ -120,10 +118,20 @@ function Sleep() {
           <div><p className="font-medium">Adaptive mode</p><p className="text-sm text-muted-foreground">Adjusts sleep to baby's activity</p></div>
           <Switch checked={s.adaptive} onCheckedChange={(v) => set({ adaptive: v, plan: undefined })} />
         </div>
-        <div className="flex items-center justify-between">
-          <div><p className="font-medium">White noise</p><p className="text-sm text-muted-foreground">Soothing sounds while sleeping</p></div>
-          <Switch checked={s.whiteNoise} onCheckedChange={(v) => set({ whiteNoise: v, plan: undefined })} />
-        </div>
+        <Link
+          to="/baby/$id/routine"
+          params={{ id }}
+          className="flex items-center gap-3 rounded-2xl bg-muted p-4 transition-colors hover:bg-muted/80"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <MoonStar className="h-5 w-5" />
+          </span>
+          <span className="flex-1">
+            <span className="block font-medium">Sleep routine guidance</span>
+            <span className="block text-sm text-muted-foreground">A calm wind-down before {s.bedtime}</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+        </Link>
       </section>
     </Shell>
   );
