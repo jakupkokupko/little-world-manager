@@ -15,7 +15,7 @@ export type Baby = {
   ageWeeks: number;
   growth: GrowthPoint[];
   milestones: Milestone[];
-  sleep: { bedtime: string; wake: string; naps: number; napLength: number; adaptive: boolean; whiteNoise: boolean; plan?: string | undefined };
+  sleep: { bedtime: string; wake: string; adaptive: boolean; whiteNoise: boolean; plan?: string | undefined };
   character: { traits: Record<string, number>; emotions: Record<string, number>; temperament: string };
 };
 
@@ -69,7 +69,7 @@ function makeBaby(id: string, input: NewBabyInput, seed: number): Baby {
     ageWeeks: input.ageWeeks,
     growth: generateGrowth(input.ageWeeks, seed),
     milestones: [],
-    sleep: { bedtime: "19:30", wake: "06:30", naps: 3, napLength: 60, adaptive: true, whiteNoise: false },
+    sleep: { bedtime: "19:30", wake: "06:30", adaptive: true, whiteNoise: false },
     character: { ...ch, temperament: input.temperament, traits: input.traits ?? ch.traits },
   };
 }

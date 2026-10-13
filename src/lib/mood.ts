@@ -10,7 +10,7 @@ const toMin = (t: string) => {
 export function sleepSummary(b: Baby) {
   let night = toMin(b.sleep.wake) - toMin(b.sleep.bedtime);
   if (night <= 0) night += 24 * 60;
-  const planned = night / 60 + (b.sleep.naps * b.sleep.napLength) / 60;
+  const planned = night / 60;
   const hours = planned;
   const recommended = b.ageWeeks < 12 ? 15.5 : b.ageWeeks < 26 ? 14.5 : 13.5;
   const ratio = Math.max(0, Math.min(1.3, hours / recommended));
